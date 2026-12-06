@@ -303,10 +303,11 @@
       <p class="small" style="margin-top:20px">Tilgængelig døgnet rundt, efter aftale. Kun for voksne, strengt platonisk.</p>
     </div>
 
-    <form id="booking" action="https://formsubmit.co/ajax/contact@accompagnateurparis.fr" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New booking request (EN)">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="booking" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="CLE-WEB3FORMS">
+      <input type="hidden" name="subject" value="New booking request (EN)">
+      <input type="hidden" name="from_name" value="Accompagnateur Paris">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" style="display:none">
       <div class="row2">
         <div><label for="prenom">Fornavn eller kaldenavn *</label><input id="prenom" name="prenom" required></div>
         <div><label for="sexe">Du er *</label>
@@ -319,6 +320,7 @@
         <div><label for="tel">Telefon *</label><input id="tel" name="telephone" type="tel" placeholder="+33 6 12 34 56 78" required></div>
       </div>
       <div><label for="email">E-mail *</label><input id="email" type="email" name="email" required><p class="form-hint">Vigtigt: det er hertil, vi sender invitationen til videoopkaldet (Google Meet). Vil du helst ikke oplyse din private adresse? Det forstår vi. <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Opret en Gmail-adresse</a>: det er gratis og tager to minutter.</p></div>
+      <div><label for="email2">Bekræft din e-mail *</label><input id="email2" type="email" autocomplete="off" required></div>
       <div class="row2">
         <div><label for="dispo1">Tidspunkt 1 til videoopkaldet *</label><input id="dispo1" type="datetime-local" name="creneau_1" required></div>
         <div><label for="dispo2">Tidspunkt 2 til videoopkaldet *</label><input id="dispo2" type="datetime-local" name="creneau_2" required></div>
@@ -451,6 +453,11 @@
     }
     if(isNaN(age) || age < 18){ err.textContent='Kun for voksne.'; err.hidden=false; return; }
     if(/Victor|Arthur|Louis/.test(qui.value) && villeSel.value !== 'Paris intra-muros'){ err.textContent='Victor, Arthur og Louis er kun tilgængelige i Paris centrum. Vælg Charles eller »Ingen præference« for en anden by.'; err.hidden=false; return; }
+    var em=document.getElementById('email'), em2=document.getElementById('email2');
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em.value.trim())){ err.textContent='Angiv en gyldig e-mailadresse.'; err.hidden=false; em.focus(); return; }
+    if(em.value.trim().toLowerCase()!==em2.value.trim().toLowerCase()){ err.textContent='De to e-mailadresser er ikke ens.'; err.hidden=false; em2.focus(); return; }
+    var telEl=document.getElementById('tel'), td=telEl.value.replace(/[\s.\-()\/]/g,'');
+    if(!/^(\+|00)?\d{8,15}$/.test(td) || (/^0[1-9]/.test(td) && td.length!==10)){ err.textContent='Angiv et gyldigt telefonnummer, med landekode for udenlandske numre (fx +45 20 12 34 56).'; err.hidden=false; telEl.focus(); return; }
     var data = new FormData(f);
     var cityTxt = villeSel.options[villeSel.selectedIndex].text;
     var actTxt = act.value==='Autre' ? data.get('activite_autre') : act.options[act.selectedIndex].text;
@@ -459,9 +466,9 @@
     document.getElementById('modal-sum').textContent = sum;
 
     function done(){ modal.hidden=false; document.body.style.overflow='hidden'; f.reset(); autreWrap.hidden=true; updatePrice(); }
-    if(f.action.indexOf('VOTRE-ID') !== -1){ done(); return; }
+    if(data.get('access_key')==='CLE-WEB3FORMS'){ var body=[]; data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&v) body.push(k+' : '+v); }); location.href='mailto:contact@accompagnateurparis.fr?subject='+encodeURIComponent(data.get('subject'))+'&body='+encodeURIComponent(body.join('\n')); return; }
     fetch(f.action,{method:'POST',body:data,headers:{'Accept':'application/json'}})
-      .then(function(r){ if(r.ok) done(); else throw 0; })
+      .then(function(r){ return r.json().then(function(j){ if(r.ok && j.success!==false) done(); else throw 0; }); })
       .catch(function(){ err.textContent='Afsendelsen mislykkedes. Prøv igen om lidt, eller skriv til os på contact@accompagnateurparis.fr.'; err.hidden=false; });
   });
 

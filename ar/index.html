@@ -303,10 +303,11 @@
       <p class="small" style="margin-top:20px">متاحون على مدار الساعة، بموعد مسبق. للبالغين فقط، أفلاطوني بحت.</p>
     </div>
 
-    <form id="booking" action="https://formsubmit.co/ajax/contact@accompagnateurparis.fr" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New booking request (EN)">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="booking" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="CLE-WEB3FORMS">
+      <input type="hidden" name="subject" value="New booking request (EN)">
+      <input type="hidden" name="from_name" value="Accompagnateur Paris">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" style="display:none">
       <div class="row2">
         <div><label for="prenom">الاسم الأول أو اللقب *</label><input id="prenom" name="prenom" required></div>
         <div><label for="sexe">أنت *</label>
@@ -319,6 +320,7 @@
         <div><label for="tel">الهاتف *</label><input id="tel" name="telephone" type="tel" placeholder="+33 6 12 34 56 78" required></div>
       </div>
       <div><label for="email">البريد الإلكتروني *</label><input id="email" type="email" name="email" required><p class="form-hint">ضروري: إليه نرسل دعوة مكالمة الفيديو (Google Meet). لا ترغب في إعطاء بريدك الشخصي؟ نتفهّم ذلك. <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">أنشئ عنوان Gmail</a>: مجاني ويستغرق دقيقتين.</p></div>
+      <div><label for="email2">أكّد بريدك الإلكتروني *</label><input id="email2" type="email" autocomplete="off" required></div>
       <div class="row2">
         <div><label for="dispo1">الموعد 1 لمكالمة الفيديو *</label><input id="dispo1" type="datetime-local" name="creneau_1" required></div>
         <div><label for="dispo2">الموعد 2 لمكالمة الفيديو *</label><input id="dispo2" type="datetime-local" name="creneau_2" required></div>
@@ -451,6 +453,11 @@
     }
     if(isNaN(age) || age < 18){ err.textContent='للبالغين فقط.'; err.hidden=false; return; }
     if(/Victor|Arthur|Louis/.test(qui.value) && villeSel.value !== 'Paris intra-muros'){ err.textContent='فيكتور وآرثر ولوي متاحون فقط داخل باريس. لمدينة أخرى، اختر شارل أو «لا تفضيل».'; err.hidden=false; return; }
+    var em=document.getElementById('email'), em2=document.getElementById('email2');
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em.value.trim())){ err.textContent='يرجى إدخال عنوان بريد إلكتروني صالح.'; err.hidden=false; em.focus(); return; }
+    if(em.value.trim().toLowerCase()!==em2.value.trim().toLowerCase()){ err.textContent='عنوانا البريد الإلكتروني غير متطابقين.'; err.hidden=false; em2.focus(); return; }
+    var telEl=document.getElementById('tel'), td=telEl.value.replace(/[\s.\-()\/]/g,'');
+    if(!/^(\+|00)?\d{8,15}$/.test(td) || (/^0[1-9]/.test(td) && td.length!==10)){ err.textContent='يرجى إدخال رقم هاتف صالح، مع رمز البلد للرقم الأجنبي (مثلاً +961 71 123 456).'; err.hidden=false; telEl.focus(); return; }
     var data = new FormData(f);
     var cityTxt = villeSel.options[villeSel.selectedIndex].text;
     var actTxt = act.value==='Autre' ? data.get('activite_autre') : act.options[act.selectedIndex].text;
@@ -459,9 +466,9 @@
     document.getElementById('modal-sum').textContent = sum;
 
     function done(){ modal.hidden=false; document.body.style.overflow='hidden'; f.reset(); autreWrap.hidden=true; updatePrice(); }
-    if(f.action.indexOf('VOTRE-ID') !== -1){ done(); return; }
+    if(data.get('access_key')==='CLE-WEB3FORMS'){ var body=[]; data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&v) body.push(k+' : '+v); }); location.href='mailto:contact@accompagnateurparis.fr?subject='+encodeURIComponent(data.get('subject'))+'&body='+encodeURIComponent(body.join('\n')); return; }
     fetch(f.action,{method:'POST',body:data,headers:{'Accept':'application/json'}})
-      .then(function(r){ if(r.ok) done(); else throw 0; })
+      .then(function(r){ return r.json().then(function(j){ if(r.ok && j.success!==false) done(); else throw 0; }); })
       .catch(function(){ err.textContent='فشل الإرسال. حاول مجدداً بعد قليل أو راسلنا على contact@accompagnateurparis.fr.'; err.hidden=false; });
   });
 

@@ -303,10 +303,11 @@
       <p class="small" style="margin-top:20px">Rund um die Uhr, nach Vereinbarung. Nur für Erwachsene, rein platonisch.</p>
     </div>
 
-    <form id="booking" action="https://formsubmit.co/ajax/contact@accompagnateurparis.fr" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New booking request (EN)">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="booking" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="CLE-WEB3FORMS">
+      <input type="hidden" name="subject" value="New booking request (EN)">
+      <input type="hidden" name="from_name" value="Accompagnateur Paris">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" style="display:none">
       <div class="row2">
         <div><label for="prenom">Vorname oder Pseudonym *</label><input id="prenom" name="prenom" required></div>
         <div><label for="sexe">Sie sind *</label>
@@ -319,6 +320,7 @@
         <div><label for="tel">Telefon *</label><input id="tel" name="telephone" type="tel" placeholder="+33 6 12 34 56 78" required></div>
       </div>
       <div><label for="email">E-Mail *</label><input id="email" type="email" name="email" required><p class="form-hint">Unverzichtbar: An diese Adresse senden wir die Einladung zum Videoanruf (Google Meet). Sie möchten Ihre private Adresse lieber nicht angeben? Das verstehen wir. <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Erstellen Sie eine Gmail-Adresse</a>: Das ist kostenlos und dauert zwei Minuten.</p></div>
+      <div><label for="email2">E-Mail bestätigen *</label><input id="email2" type="email" autocomplete="off" required></div>
       <div class="row2">
         <div><label for="dispo1">Zeitfenster 1 für den Videoanruf *</label><input id="dispo1" type="datetime-local" name="creneau_1" required></div>
         <div><label for="dispo2">Zeitfenster 2 für den Videoanruf *</label><input id="dispo2" type="datetime-local" name="creneau_2" required></div>
@@ -451,6 +453,11 @@
     }
     if(isNaN(age) || age < 18){ err.textContent='Nur für Erwachsene.'; err.hidden=false; return; }
     if(/Victor|Arthur|Louis/.test(qui.value) && villeSel.value !== 'Paris intra-muros'){ err.textContent='Victor, Arthur und Louis begleiten nur in Paris (Innenstadt). Bitte wählen Sie Charles oder „Egal“ für eine andere Stadt.'; err.hidden=false; return; }
+    var em=document.getElementById('email'), em2=document.getElementById('email2');
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em.value.trim())){ err.textContent='Bitte geben Sie eine gültige E-Mail-Adresse ein.'; err.hidden=false; em.focus(); return; }
+    if(em.value.trim().toLowerCase()!==em2.value.trim().toLowerCase()){ err.textContent='Die beiden E-Mail-Adressen stimmen nicht überein.'; err.hidden=false; em2.focus(); return; }
+    var telEl=document.getElementById('tel'), td=telEl.value.replace(/[\s.\-()\/]/g,'');
+    if(!/^(\+|00)?\d{8,15}$/.test(td) || (/^0[1-9]/.test(td) && td.length!==10)){ err.textContent='Bitte geben Sie eine gültige Telefonnummer ein, bei ausländischen Nummern mit Ländervorwahl (z. B. +43 664 1234567).'; err.hidden=false; telEl.focus(); return; }
     var data = new FormData(f);
     var cityTxt = villeSel.options[villeSel.selectedIndex].text;
     var actTxt = act.value==='Autre' ? data.get('activite_autre') : act.options[act.selectedIndex].text;
@@ -459,9 +466,9 @@
     document.getElementById('modal-sum').textContent = sum;
 
     function done(){ modal.hidden=false; document.body.style.overflow='hidden'; f.reset(); autreWrap.hidden=true; updatePrice(); }
-    if(f.action.indexOf('VOTRE-ID') !== -1){ done(); return; }
+    if(data.get('access_key')==='CLE-WEB3FORMS'){ var body=[]; data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&v) body.push(k+' : '+v); }); location.href='mailto:contact@accompagnateurparis.fr?subject='+encodeURIComponent(data.get('subject'))+'&body='+encodeURIComponent(body.join('\n')); return; }
     fetch(f.action,{method:'POST',body:data,headers:{'Accept':'application/json'}})
-      .then(function(r){ if(r.ok) done(); else throw 0; })
+      .then(function(r){ return r.json().then(function(j){ if(r.ok && j.success!==false) done(); else throw 0; }); })
       .catch(function(){ err.textContent='Das Senden ist fehlgeschlagen. Bitte versuchen Sie es gleich noch einmal oder schreiben Sie uns an contact@accompagnateurparis.fr.'; err.hidden=false; });
   });
 

@@ -303,10 +303,11 @@
       <p class="small" style="margin-top:20px">24時間365日、予約制。成人の方のみ、完全にプラトニックです。</p>
     </div>
 
-    <form id="booking" action="https://formsubmit.co/ajax/contact@accompagnateurparis.fr" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New booking request (EN)">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="booking" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="CLE-WEB3FORMS">
+      <input type="hidden" name="subject" value="New booking request (EN)">
+      <input type="hidden" name="from_name" value="Accompagnateur Paris">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" style="display:none">
       <div class="row2">
         <div><label for="prenom">名前またはニックネーム *</label><input id="prenom" name="prenom" required></div>
         <div><label for="sexe">性別 *</label>
@@ -319,6 +320,7 @@
         <div><label for="tel">電話番号 *</label><input id="tel" name="telephone" type="tel" placeholder="+33 6 12 34 56 78" required></div>
       </div>
       <div><label for="email">メールアドレス *</label><input id="email" type="email" name="email" required><p class="form-hint">必須：ビデオ通話（Google Meet）の招待はこちらにお送りします。個人のアドレスを教えたくない場合も、ご安心ください。 <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">Gmail アドレスを作成</a>：無料で、2分で作れます。</p></div>
+      <div><label for="email2">メールアドレス（確認用） *</label><input id="email2" type="email" autocomplete="off" required></div>
       <div class="row2">
         <div><label for="dispo1">ビデオ通話の候補 1 *</label><input id="dispo1" type="datetime-local" name="creneau_1" required></div>
         <div><label for="dispo2">ビデオ通話の候補 2 *</label><input id="dispo2" type="datetime-local" name="creneau_2" required></div>
@@ -451,6 +453,11 @@
     }
     if(isNaN(age) || age < 18){ err.textContent='成人の方のみ。'; err.hidden=false; return; }
     if(/Victor|Arthur|Louis/.test(qui.value) && villeSel.value !== 'Paris intra-muros'){ err.textContent='ヴィクトール、アーサー、ルイはパリ市内のみ対応しています。別の都市の場合は、シャルルまたは「指名なし」をお選びください。'; err.hidden=false; return; }
+    var em=document.getElementById('email'), em2=document.getElementById('email2');
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em.value.trim())){ err.textContent='有効なメールアドレスを入力してください。'; err.hidden=false; em.focus(); return; }
+    if(em.value.trim().toLowerCase()!==em2.value.trim().toLowerCase()){ err.textContent='2つのメールアドレスが一致しません。'; err.hidden=false; em2.focus(); return; }
+    var telEl=document.getElementById('tel'), td=telEl.value.replace(/[\s.\-()\/]/g,'');
+    if(!/^(\+|00)?\d{8,15}$/.test(td) || (/^0[1-9]/.test(td) && td.length!==10)){ err.textContent='有効な電話番号を入力してください。海外の番号は国番号を付けてください（例：+81 90 1234 5678）。'; err.hidden=false; telEl.focus(); return; }
     var data = new FormData(f);
     var cityTxt = villeSel.options[villeSel.selectedIndex].text;
     var actTxt = act.value==='Autre' ? data.get('activite_autre') : act.options[act.selectedIndex].text;
@@ -459,9 +466,9 @@
     document.getElementById('modal-sum').textContent = sum;
 
     function done(){ modal.hidden=false; document.body.style.overflow='hidden'; f.reset(); autreWrap.hidden=true; updatePrice(); }
-    if(f.action.indexOf('VOTRE-ID') !== -1){ done(); return; }
+    if(data.get('access_key')==='CLE-WEB3FORMS'){ var body=[]; data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&v) body.push(k+' : '+v); }); location.href='mailto:contact@accompagnateurparis.fr?subject='+encodeURIComponent(data.get('subject'))+'&body='+encodeURIComponent(body.join('\n')); return; }
     fetch(f.action,{method:'POST',body:data,headers:{'Accept':'application/json'}})
-      .then(function(r){ if(r.ok) done(); else throw 0; })
+      .then(function(r){ return r.json().then(function(j){ if(r.ok && j.success!==false) done(); else throw 0; }); })
       .catch(function(){ err.textContent='送信に失敗しました。しばらくしてからもう一度お試しいただくか、contact@accompagnateurparis.fr までメールでご連絡ください。'; err.hidden=false; });
   });
 

@@ -303,10 +303,11 @@
       <p class="small" style="margin-top:20px">全天候服务，需预约。仅限成年人，纯柏拉图式。</p>
     </div>
 
-    <form id="booking" action="https://formsubmit.co/ajax/contact@accompagnateurparis.fr" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New booking request (EN)">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="booking" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="CLE-WEB3FORMS">
+      <input type="hidden" name="subject" value="New booking request (EN)">
+      <input type="hidden" name="from_name" value="Accompagnateur Paris">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" style="display:none">
       <div class="row2">
         <div><label for="prenom">名字或昵称 *</label><input id="prenom" name="prenom" required></div>
         <div><label for="sexe">您是 *</label>
@@ -319,6 +320,7 @@
         <div><label for="tel">电话 *</label><input id="tel" name="telephone" type="tel" placeholder="+33 6 12 34 56 78" required></div>
       </div>
       <div><label for="email">电子邮箱 *</label><input id="email" type="email" name="email" required><p class="form-hint">必填：我们会将视频通话（Google Meet）邀请发送到此邮箱。不想提供私人邮箱？我们理解。 <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">创建一个 Gmail 邮箱</a>：免费，只需两分钟。</p></div>
+      <div><label for="email2">确认您的电子邮箱 *</label><input id="email2" type="email" autocomplete="off" required></div>
       <div class="row2">
         <div><label for="dispo1">视频通话时段 1 *</label><input id="dispo1" type="datetime-local" name="creneau_1" required></div>
         <div><label for="dispo2">视频通话时段 2 *</label><input id="dispo2" type="datetime-local" name="creneau_2" required></div>
@@ -451,6 +453,11 @@
     }
     if(isNaN(age) || age < 18){ err.textContent='仅限成年人。'; err.hidden=false; return; }
     if(/Victor|Arthur|Louis/.test(qui.value) && villeSel.value !== 'Paris intra-muros'){ err.textContent='维克多、亚瑟和路易仅在巴黎市区提供陪伴。如需其他城市，请选择夏尔或“无偏好”。'; err.hidden=false; return; }
+    var em=document.getElementById('email'), em2=document.getElementById('email2');
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em.value.trim())){ err.textContent='请输入有效的电子邮箱地址。'; err.hidden=false; em.focus(); return; }
+    if(em.value.trim().toLowerCase()!==em2.value.trim().toLowerCase()){ err.textContent='两个电子邮箱地址不一致。'; err.hidden=false; em2.focus(); return; }
+    var telEl=document.getElementById('tel'), td=telEl.value.replace(/[\s.\-()\/]/g,'');
+    if(!/^(\+|00)?\d{8,15}$/.test(td) || (/^0[1-9]/.test(td) && td.length!==10)){ err.textContent='请输入有效的电话号码，外国号码请加国家区号（例如 +86 138 0013 8000）。'; err.hidden=false; telEl.focus(); return; }
     var data = new FormData(f);
     var cityTxt = villeSel.options[villeSel.selectedIndex].text;
     var actTxt = act.value==='Autre' ? data.get('activite_autre') : act.options[act.selectedIndex].text;
@@ -459,9 +466,9 @@
     document.getElementById('modal-sum').textContent = sum;
 
     function done(){ modal.hidden=false; document.body.style.overflow='hidden'; f.reset(); autreWrap.hidden=true; updatePrice(); }
-    if(f.action.indexOf('VOTRE-ID') !== -1){ done(); return; }
+    if(data.get('access_key')==='CLE-WEB3FORMS'){ var body=[]; data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&v) body.push(k+' : '+v); }); location.href='mailto:contact@accompagnateurparis.fr?subject='+encodeURIComponent(data.get('subject'))+'&body='+encodeURIComponent(body.join('\n')); return; }
     fetch(f.action,{method:'POST',body:data,headers:{'Accept':'application/json'}})
-      .then(function(r){ if(r.ok) done(); else throw 0; })
+      .then(function(r){ return r.json().then(function(j){ if(r.ok && j.success!==false) done(); else throw 0; }); })
       .catch(function(){ err.textContent='发送失败。请稍后重试，或发送邮件至 contact@accompagnateurparis.fr。'; err.hidden=false; });
   });
 

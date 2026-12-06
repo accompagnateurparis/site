@@ -303,10 +303,11 @@
       <p class="small" style="margin-top:20px">24/7 उपलब्ध, अपॉइंटमेंट पर। केवल वयस्कों के लिए, पूरी तरह प्लेटोनिक।</p>
     </div>
 
-    <form id="booking" action="https://formsubmit.co/ajax/contact@accompagnateurparis.fr" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New booking request (EN)">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form id="booking" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="CLE-WEB3FORMS">
+      <input type="hidden" name="subject" value="New booking request (EN)">
+      <input type="hidden" name="from_name" value="Accompagnateur Paris">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" style="display:none">
       <div class="row2">
         <div><label for="prenom">पहला नाम या उपनाम *</label><input id="prenom" name="prenom" required></div>
         <div><label for="sexe">आप हैं *</label>
@@ -319,6 +320,7 @@
         <div><label for="tel">फ़ोन *</label><input id="tel" name="telephone" type="tel" placeholder="+33 6 12 34 56 78" required></div>
       </div>
       <div><label for="email">ईमेल *</label><input id="email" type="email" name="email" required><p class="form-hint">ज़रूरी: इसी पर हम वीडियो कॉल (Google Meet) का निमंत्रण भेजते हैं। अपना निजी ईमेल नहीं देना चाहते? हम समझते हैं। <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">एक Gmail पता बनाएँ</a>: यह मुफ़्त है और दो मिनट लगते हैं।</p></div>
+      <div><label for="email2">अपना ईमेल पुष्टि करें *</label><input id="email2" type="email" autocomplete="off" required></div>
       <div class="row2">
         <div><label for="dispo1">वीडियो कॉल के लिए समय 1 *</label><input id="dispo1" type="datetime-local" name="creneau_1" required></div>
         <div><label for="dispo2">वीडियो कॉल के लिए समय 2 *</label><input id="dispo2" type="datetime-local" name="creneau_2" required></div>
@@ -451,6 +453,11 @@
     }
     if(isNaN(age) || age < 18){ err.textContent='केवल वयस्कों के लिए।'; err.hidden=false; return; }
     if(/Victor|Arthur|Louis/.test(qui.value) && villeSel.value !== 'Paris intra-muros'){ err.textContent='विक्टर, आर्थर और लुई केवल पेरिस शहर के भीतर उपलब्ध हैं। किसी अन्य शहर के लिए शार्ल या „कोई पसंद नहीं” चुनें।'; err.hidden=false; return; }
+    var em=document.getElementById('email'), em2=document.getElementById('email2');
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(em.value.trim())){ err.textContent='कृपया एक मान्य ईमेल पता दर्ज करें।'; err.hidden=false; em.focus(); return; }
+    if(em.value.trim().toLowerCase()!==em2.value.trim().toLowerCase()){ err.textContent='दोनों ईमेल पते मेल नहीं खाते।'; err.hidden=false; em2.focus(); return; }
+    var telEl=document.getElementById('tel'), td=telEl.value.replace(/[\s.\-()\/]/g,'');
+    if(!/^(\+|00)?\d{8,15}$/.test(td) || (/^0[1-9]/.test(td) && td.length!==10)){ err.textContent='कृपया एक मान्य फ़ोन नंबर दर्ज करें, विदेशी नंबर के लिए देश कोड के साथ (जैसे +91 98765 43210)।'; err.hidden=false; telEl.focus(); return; }
     var data = new FormData(f);
     var cityTxt = villeSel.options[villeSel.selectedIndex].text;
     var actTxt = act.value==='Autre' ? data.get('activite_autre') : act.options[act.selectedIndex].text;
@@ -459,9 +466,9 @@
     document.getElementById('modal-sum').textContent = sum;
 
     function done(){ modal.hidden=false; document.body.style.overflow='hidden'; f.reset(); autreWrap.hidden=true; updatePrice(); }
-    if(f.action.indexOf('VOTRE-ID') !== -1){ done(); return; }
+    if(data.get('access_key')==='CLE-WEB3FORMS'){ var body=[]; data.forEach(function(v,k){ if(k!=='access_key'&&k!=='botcheck'&&v) body.push(k+' : '+v); }); location.href='mailto:contact@accompagnateurparis.fr?subject='+encodeURIComponent(data.get('subject'))+'&body='+encodeURIComponent(body.join('\n')); return; }
     fetch(f.action,{method:'POST',body:data,headers:{'Accept':'application/json'}})
-      .then(function(r){ if(r.ok) done(); else throw 0; })
+      .then(function(r){ return r.json().then(function(j){ if(r.ok && j.success!==false) done(); else throw 0; }); })
       .catch(function(){ err.textContent='भेजना विफल रहा। कृपया थोड़ी देर में फिर कोशिश करें या हमें contact@accompagnateurparis.fr पर लिखें।'; err.hidden=false; });
   });
 
