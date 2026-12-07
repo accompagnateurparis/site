@@ -21,7 +21,8 @@
 <style>
 .lp-hero{position:relative;min-height:72vh;display:flex;align-items:flex-end;color:#f6f1e8;background:#111 center/cover no-repeat}
 .lp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,18,.15) 0%,rgba(10,12,18,.55) 55%,rgba(10,12,18,.9) 100%)}
-.lp-hero .narrow{position:relative;z-index:1;padding:120px 0 64px}
+.lp-hero .narrow{position:relative;z-index:1;padding:120px 24px 64px;width:100%;box-sizing:border-box}
+@media(max-width:600px){.lp-hero .narrow{padding:96px 20px 44px}.lp-hero p.lead{font-size:16.5px}.lp-cta{display:block;text-align:center}}
 .lp-eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:#c9a86a;margin:0 0 14px}
 .lp-hero h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(34px,5.4vw,58px);line-height:1.08;margin:0 0 18px;color:#fff}
 .lp-hero p.lead{font-size:18px;max-width:640px;color:#efe8da;margin:0 0 28px}
@@ -82,9 +83,6 @@
   </div>
 </footer>
 <script>document.querySelectorAll(".nav a").forEach(function(a){a.addEventListener("click",function(){document.querySelector(".nav").classList.remove("open")})});</script>
-<!-- Start of HubSpot Embed Code -->
-<script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/149932221.js"></script>
-<!-- End of HubSpot Embed Code -->
 <script src="/js/stats.js" defer></script>
 <script src="/js/stats.js" defer></script>
 </body>
