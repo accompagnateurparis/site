@@ -107,7 +107,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold-2)}
 .article-hero .meta{margin-top:18px;color:#b9b2a3;font-size:14px;letter-spacing:.06em}
 .breadcrumb{font-size:13px;color:#9c9585;margin-bottom:20px}
 .breadcrumb a{color:var(--gold-2);text-decoration:none}
-.article{padding:70px 0 90px}
+.article{padding:70px 24px 90px}
 .article h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:44px 0 14px;line-height:1.2}
 .article h3{font-family:var(--serif);font-weight:500;font-size:24px;margin:30px 0 10px}
 .article p{margin-bottom:18px}
