@@ -9,13 +9,13 @@
       var host = location.hostname.replace(/^www\./,'');
       var site = /metz/.test(host+location.pathname) ? 'Metz' : /nancy/.test(host+location.pathname) ? 'Nancy' : 'Paris';
       var prive = /gentlemansurmesure/.test(host) ? ' (site privé)' : '';
-      var g = function(k){ return (data.get(k)||'').toString().slice(0,60); };
-      var txt = '🔔 Nouvelle demande – ' + site + prive +
-        '\nPrénom : ' + g('prenom') +
-        '\nActivité : ' + (g('activite_autre') || g('activite')) +
-        '\nDate : ' + g('date') + ' ' + g('heure') +
-        '\nUrgence : ' + (g('urgence') || '?') + '\nBesoin : ' + (g('besoin') || '?') + '\nAccompagnateur : ' + (g('accompagnateur') || 'au choix') +
-        '\nDétails complets dans la boîte mail.';
+      var g = function(k, n){ return (data.get(k)||'').toString().split(' (')[0].slice(0, n||30); };
+      // Message court : CallMeBot refuse (erreur 403) les messages trop longs (~280 caractères).
+      var txt = ('🔔 Demande ' + site + prive +
+        '\n' + g('prenom', 20) + ' – ' + (g('urgence', 25) || 'urgence ?') +
+        '\n' + (g('activite_autre') || g('activite')) +
+        '\n' + g('date', 10) + ' ' + g('heure', 5) +
+        '\nVoir e-mail').slice(0, 160);
       var u = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(WA_PHONE) + '&text=' + encodeURIComponent(txt) + '&apikey=' + encodeURIComponent(WA_KEY);
       var img = new Image(); img.src = u;
     }catch(e){}
