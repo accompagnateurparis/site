@@ -332,7 +332,7 @@ input,select,textarea{font-size:16px}
 #nous{padding-bottom:20px}
 #apropos,#about{padding-top:36px}
 #nous .story{margin-bottom:0}#nous .story p:last-child{margin-bottom:0}#nous{padding-bottom:0!important}#apropos,#about{padding-top:40px!important}
-@media (min-width:1200px){.team{grid-template-columns:repeat(3,1fr);gap:22px}.member .m-facts{gap:0 16px;margin:16px 18px}.member .m-name{padding:0 18px}.member .name-sub{padding:0 18px}}
+@media (min-width:1200px){.team{grid-template-columns:repeat(4,1fr);gap:22px}.member .m-facts{gap:0 16px;margin:16px 18px}.member .m-name{padding:0 18px}.member .name-sub{padding:0 18px}}
 #nous{padding-bottom:96px!important}
 @media (min-width:1200px){.member .m-name{font-size:23px;gap:10px;white-space:nowrap}.member .m-name .crest{width:26px}.member .m-facts dd{font-size:16px}}
 
