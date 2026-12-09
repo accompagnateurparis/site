@@ -332,7 +332,7 @@ input,select,textarea{font-size:16px}
 #nous{padding-bottom:20px}
 #apropos,#about{padding-top:36px}
 #nous .story{margin-bottom:0}#nous .story p:last-child{margin-bottom:0}#nous{padding-bottom:0!important}#apropos,#about{padding-top:40px!important}
-@media (min-width:1200px){.team{grid-template-columns:repeat(4,1fr);gap:22px}.member .m-facts{gap:0 16px;margin:16px 18px}.member .m-name{padding:0 18px}.member .name-sub{padding:0 18px}}
+@media (min-width:1200px){.team{grid-template-columns:repeat(3,1fr);gap:22px}.member .m-facts{gap:0 16px;margin:16px 18px}.member .m-name{padding:0 18px}.member .name-sub{padding:0 18px}}
 #nous{padding-bottom:96px!important}
 @media (min-width:1200px){.member .m-name{font-size:23px;gap:10px;white-space:nowrap}.member .m-name .crest{width:26px}.member .m-facts dd{font-size:16px}}
 
@@ -390,3 +390,8 @@ input,select,textarea{font-size:16px}
 .team>*,.cards>*,.posts>*,.zones>*,.steps>*,.row2>*,.row3>*{min-width:0}
 .member,.card,.post,.article,.m-facts{overflow-wrap:break-word;hyphens:auto}
 img,video,iframe{max-width:100%}
+/* Logo French on Demand (signature italique) */
+.logo{gap:10px;align-items:baseline}
+.logo .logo-fr{font-family:var(--serif);font-style:italic;font-weight:500;font-size:32px;line-height:1;color:var(--cream)}
+.logo .logo-od{font-family:var(--sans);font-style:normal;font-weight:500;font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold-2)}
+@media (max-width:640px){.logo .logo-fr{font-size:26px}.logo .logo-od{font-size:10px;letter-spacing:.25em}}
