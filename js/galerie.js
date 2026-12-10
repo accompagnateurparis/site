@@ -13,6 +13,7 @@
     function upd(){var c=cur();for(var i=0;i<ds.length;i++)ds[i].className=i===c?'on':'';}
     prev.onclick=function(){go(cur()-1)}; next.onclick=function(){go(cur()+1)};
     var t; g.addEventListener('scroll',function(){cancelAnimationFrame(t);t=requestAnimationFrame(upd);},{passive:true});
+    for(var k=0;k<imgs.length;k++){(function(k){imgs[k].onclick=function(){go(k+1)};})(k);}
     upd();
   }
   function all(){var gs=document.querySelectorAll('.m-gallery');for(var i=0;i<gs.length;i++)setup(gs[i]);}
