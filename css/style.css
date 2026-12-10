@@ -467,3 +467,8 @@ img,video,iframe{max-width:100%}
 .gal-dots button{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:none;transition:transform .2s,background .2s}
 .gal-dots button.on{width:9px;background:#c9a86a;transform:scale(1.3)}
 .m-gallery img{cursor:pointer}
+/* Photos de groupe à cinq : cadrage complet */
+.team-photos{grid-template-columns:1fr 1fr!important}
+.team-photos img{height:auto!important;aspect-ratio:1280/604;object-fit:cover}
+.team-photos img:first-child{grid-column:1/-1}
+@media(max-width:760px){.team-photos{grid-template-columns:1fr!important}}
