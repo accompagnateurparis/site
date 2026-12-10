@@ -445,3 +445,18 @@ img,video,iframe{max-width:100%}
  .member.duo .duo-photo{aspect-ratio:4/5;flex:none}
 }
 @media (min-width:641px) and (max-width:1000px){.member.duo{order:-1}}
+
+/* Galeries : flèches et points */
+.m-gal-wrap{position:relative;margin-bottom:20px}
+.m-gal-wrap .m-gallery{margin-bottom:0;scrollbar-width:none}
+.m-gal-wrap .m-gallery::-webkit-scrollbar{display:none}
+.gal-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:0;padding:0 0 3px;background:rgba(20,22,28,.55);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .2s}
+.gal-btn:hover{background:rgba(176,141,74,.9)}
+.gal-prev{inset-inline-start:10px}.gal-next{inset-inline-end:10px}
+[dir=rtl] .gal-btn{transform:translateY(-50%) scaleX(-1)}
+.gal-dots{position:absolute;left:0;right:0;bottom:12px;z-index:2;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.gal-dots button{pointer-events:auto;width:8px;height:8px;padding:0;border:0;border-radius:4px;background:rgba(255,255,255,.6);box-shadow:0 0 3px rgba(0,0,0,.45);cursor:pointer;transition:width .2s,background .2s}
+.gal-dots button.on{width:20px;background:#fff}
+.member.duo .m-gal-wrap{margin-bottom:0}
+.member.duo .duo-photo.m-gallery{aspect-ratio:4/5;background:#14161c}
+.member.duo .duo-photo.m-gallery img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
